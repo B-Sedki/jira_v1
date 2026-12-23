@@ -1,5 +1,6 @@
 services:
   report:
+    user: "983:983"
     build:
       context: .
     image: jira-v1:local
@@ -11,6 +12,7 @@ services:
       - ./output:/opt/v1-jira/output:rw
 
   refresh-token:
+    user: "983:983"
     build:
       context: .
     image: jira-v1:local
