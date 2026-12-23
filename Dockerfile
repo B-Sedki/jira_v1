@@ -19,4 +19,4 @@ RUN mkdir -p /config /app/output /opt/v1-jira/output && chown -R jira:jira /app 
 
 USER jira
 
-ENTRYPOINT ["python", "-m", "src.main", "--config", "/config/config.yaml"]
+ENTRYPOINT ["python", "-m", "src.main", "--config", "/app/config.yaml"]

@@ -203,7 +203,7 @@ docker compose run --rm refresh-token
 unset JIRA_TOKEN
 ```
 
-`config.yaml` reste sur l'hôte et doit être monté en écriture pour permettre au renouvellement d'enregistrer le nouveau token. Ne placez pas `config.yaml` dans l'image Docker. Les documents sont écrits dans `output/` sur l'hôte.
+`config.yaml` reste sur l'hôte et doit être monté en écriture pour permettre au renouvellement d'enregistrer le nouveau token. Ne placez pas `config.yaml` dans l'image Docker. Les fichiers d'exclusion sont inclus dans l'image à côté de `/app/config.yaml`. Les documents sont écrits dans `output/` sur l'hôte.
 Si `jira.token` est vide, le renouvellement utilise `JIRA_TOKEN` et enregistre le nouveau
 token dans la configuration.
 
