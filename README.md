@@ -205,45 +205,40 @@ unset JIRA_TOKEN
 
 `config.yaml` reste sur l'hôte et doit être monté en écriture pour permettre au renouvellement d'enregistrer le nouveau token. Ne placez pas `config.yaml` dans l'image Docker. Les fichiers d'exclusion sont inclus dans l'image à côté de `/app/config.yaml`. Les documents sont écrits dans `output/` sur l'hôte.
 
-### Interface web
+### Génération manuelle avec Docker
 
-Définissez un identifiant et un mot de passe, puis démarrez le service web :
+Les dates peuvent être fournies directement sans modifier `config.yaml` :
 
 ```sh
-export WEB_USERNAME='admin'
-export WEB_PASSWORD='mot-de-passe-long-et-secret'
 export JIRA_TOKEN='token-jira-actuel'
-docker compose up -d web
+docker compose run --rm refresh-token
+docker compose run --rm report --start-date 2026-12-17 --end-date 2026-12-23
+unset JIRA_TOKEN
 ```
 
-L'interface est accessible à travers Nginx sur `https://V1-manager.soprahronline.sopra`.
+Le renouvellement enregistre automatiquement le nouveau token dans `config.yaml`. Le rapport Word est créé dans `output/` sur l'hôte.
 
-Créer un enregistrement DNS interne `A` vers l'adresse du serveur, puis fournir un certificat interne dans `certs/fullchain.pem` et `certs/privkey.pem`. Pour un certificat temporaire à valider et installer manuellement, utiliser :
+Pour renouveler automatiquement le token puis générer le rapport en une seule commande :
 
 ```sh
-chmod +x scripts/generate-v1-certificate.sh
-scripts/generate-v1-certificate.sh
+chmod +x generate_v1_docker.sh
+./generate_v1_docker.sh --start-date 2026-12-17 --end-date 2026-12-23
 ```
 
-Démarrer les services avec leur réseau Docker interne :
+Le script s'arrête si le renouvellement échoue, donc le rapport n'est pas lancé avec un ancien token invalide.
+
+Depuis Windows ou Linux, copier le dernier rapport depuis le serveur vers votre poste :
+
+```powershell
+scp jira-v1@10.7.176.163:/opt/v1-jira/output/V1_*.docx C:\Chemin\Destinations\
+```
+
+Ou afficher puis copier un fichier précis :
 
 ```sh
-export WEB_USERNAME='admin'
-export WEB_PASSWORD='mot-de-passe-long-et-secret'
-export JIRA_TOKEN='token-jira-actuel'
-docker compose up -d web nginx
-sudo firewall-cmd --permanent --add-service=http
-sudo firewall-cmd --permanent --add-service=https
-sudo firewall-cmd --reload
-docker compose ps
+ls -lh /opt/v1-jira/output
+cp /opt/v1-jira/output/V1_2026-12-17_2026-12-23.docx /chemin/autorise/
 ```
-
-Le port `8080` n'est plus publié directement. Nginx écoute sur les ports `80` et `443` et transmet les requêtes internes au service `web`. Pour remplacer le certificat temporaire, déposer le certificat PKI interne dans les deux fichiers attendus puis relancer `docker compose restart nginx`.
-
-L'interface permet de modifier les dates, l'équipe, les types, les champs Jira et le token, puis de lancer le rapport, le test ou le renouvellement.
-
-Si `jira.token` est vide, le renouvellement utilise `JIRA_TOKEN` et enregistre le nouveau
-token dans la configuration.
 
 ## Modules du projet
 

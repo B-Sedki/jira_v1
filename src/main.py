@@ -178,6 +178,8 @@ def main():
     p.add_argument("--config", default="config.yaml")
     p.add_argument("--demo", action="store_true")
     p.add_argument("--test-jira", action="store_true", help="Teste la connexion et recherche au maximum 10 tickets.")
+    p.add_argument("--start-date", help="Date de début YYYY-MM-DD; remplace config.yaml pour ce lancement.")
+    p.add_argument("--end-date", help="Date de fin YYYY-MM-DD; remplace config.yaml pour ce lancement.")
     args=p.parse_args()
     config_path = Path(args.config)
     cfg=yaml.safe_load(config_path.read_text(encoding="utf-8"))
@@ -191,6 +193,14 @@ def main():
             config_path.resolve().parent / "excluded_tickets.txt"
         ),
     }
+    if args.start_date:
+        datetime.strptime(args.start_date, "%Y-%m-%d")
+        report["start_date"] = args.start_date
+    if args.end_date:
+        datetime.strptime(args.end_date, "%Y-%m-%d")
+        report["end_date"] = args.end_date
+    if datetime.strptime(report["end_date"], "%Y-%m-%d") < datetime.strptime(report["start_date"], "%Y-%m-%d"):
+        raise SystemExit("Erreur: la date de fin doit être supérieure ou égale à la date de début.")
     if args.test_jira:
         raise SystemExit(run_jira_test(jira, report, report.get("output_dir", "output")))
     fields=["summary","description","issuetype","status","assignee","created","updated","components","reporter","priority"]
