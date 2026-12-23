@@ -1,0 +1,29 @@
+jira:
+  base_url: "https://jira.soprahronline.com/"
+  auth_mode: "bearer"
+  token_env: "JIRA_TOKEN"
+  token_format: "plain"
+  token: ""
+  verify_ssl: true
+
+report:
+  start_date: "2026-11-05"
+  end_date: "2026-11-12"
+  output_dir: "output"
+  project_keys: []
+  team:
+    - houssem.zamouri
+    - rania.nasri
+    - cyrine.bennouri
+    - ghofrane.tayari
+    - rim.bensalah2
+    - sedki.bani
+  incident_types: ["Incident"]
+  request_types: ["Demande", "Service Request", "Task"]
+  automated_reporter: Supervision_Open
+  automated_priority: P1
+  excluded_reporters:
+    - Supervision_Open
+  client_field: "customfield_00000"
+  client_ticket_field: "customfield_00001"
+  action_field: ""

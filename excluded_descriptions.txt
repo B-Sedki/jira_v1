@@ -1,0 +1,10 @@
+# Exclure les tickets dont le résumé/description contient une de ces expressions.
+# Une expression par ligne; lignes vides et commentaires (#) ignorés.
+c fait
+relance ok
+Installation EDSN
+Livraison auto PTA
+extension DSN
+c fait Cdt
+c fait Cdt,
+relance OK

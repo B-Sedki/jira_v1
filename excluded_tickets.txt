@@ -1,0 +1,2 @@
+# Clés Jira des tickets à exclure individuellement, une par ligne.
+# Exemple : PROJ-123
