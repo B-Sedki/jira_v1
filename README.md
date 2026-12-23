@@ -216,13 +216,31 @@ export JIRA_TOKEN='token-jira-actuel'
 docker compose up -d web
 ```
 
-L'interface est accessible sur `http://ADRESSE_DU_SERVEUR:8080`. Pour un accès réseau sans VPN, ajoutez HTTPS avec un proxy inverse. Pour un accès temporaire, utilisez un tunnel SSH :
+L'interface est accessible à travers Nginx sur `https://V1-manager.soprahronline.sopra`.
+
+Créer un enregistrement DNS interne `A` vers l'adresse du serveur, puis fournir un certificat interne dans `certs/fullchain.pem` et `certs/privkey.pem`. Pour un certificat temporaire à valider et installer manuellement, utiliser :
 
 ```sh
-ssh -L 8080:127.0.0.1:8080 utilisateur@ADRESSE_DU_SERVEUR
+chmod +x scripts/generate-v1-certificate.sh
+scripts/generate-v1-certificate.sh
 ```
 
-Puis ouvrez `http://127.0.0.1:8080` depuis le poste local. L'interface permet de modifier les dates, l'équipe, les types, les champs Jira et le token, puis de lancer le rapport, le test ou le renouvellement.
+Démarrer les services avec leur réseau Docker interne :
+
+```sh
+export WEB_USERNAME='admin'
+export WEB_PASSWORD='mot-de-passe-long-et-secret'
+export JIRA_TOKEN='token-jira-actuel'
+docker compose up -d web nginx
+sudo firewall-cmd --permanent --add-service=http
+sudo firewall-cmd --permanent --add-service=https
+sudo firewall-cmd --reload
+docker compose ps
+```
+
+Le port `8080` n'est plus publié directement. Nginx écoute sur les ports `80` et `443` et transmet les requêtes internes au service `web`. Pour remplacer le certificat temporaire, déposer le certificat PKI interne dans les deux fichiers attendus puis relancer `docker compose restart nginx`.
+
+L'interface permet de modifier les dates, l'équipe, les types, les champs Jira et le token, puis de lancer le rapport, le test ou le renouvellement.
 
 Si `jira.token` est vide, le renouvellement utilise `JIRA_TOKEN` et enregistre le nouveau
 token dans la configuration.

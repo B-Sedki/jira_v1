@@ -20,8 +20,6 @@ services:
       JIRA_TOKEN:
       WEB_USERNAME:
       WEB_PASSWORD:
-    ports:
-      - "8080:8080"
     volumes:
       - ./config.yaml:/app/config.yaml:rw
       - ./output:/app/output:rw
@@ -36,6 +34,19 @@ services:
       - 0.0.0.0
       - --port
       - "8080"
+
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      web:
+        condition: service_started
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    restart: unless-stopped
 
   refresh-token:
     user: "983:983"
