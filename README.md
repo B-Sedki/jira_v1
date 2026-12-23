@@ -35,6 +35,10 @@ La JQL de rapport filtre les tickets créés entre `start_date` et `end_date` in
 un des membres configurés (`assignee was in`). Les tickets créés avant la période
 ne sont donc pas inclus, même s'ils ont été modifiés pendant celle-ci.
 
+## Guide équipe
+
+La procédure simple pour les utilisateurs qui souhaitent générer ou récupérer un rapport est disponible dans [MANUEL_EQUIPE.md](MANUEL_EQUIPE.md).
+
 ## Prérequis
 
 - Windows avec PowerShell (ou un environnement Unix avec Python 3).
