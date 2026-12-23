@@ -1,0 +1,26 @@
+services:
+  report:
+    build:
+      context: .
+    image: jira-v1:local
+    environment:
+      JIRA_TOKEN:
+    volumes:
+      - ./config.yaml:/config/config.yaml:rw
+      - ./output:/app/output:rw
+      - ./output:/opt/v1-jira/output:rw
+
+  refresh-token:
+    build:
+      context: .
+    image: jira-v1:local
+    environment:
+      JIRA_TOKEN:
+    volumes:
+      - ./config.yaml:/config/config.yaml:rw
+    entrypoint:
+      - python
+      - -m
+      - src.refresh_jira_token
+      - --config
+      - /config/config.yaml

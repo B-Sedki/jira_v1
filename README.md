@@ -174,6 +174,36 @@ python -m src.main --config config.yaml
 ```
 
 Le renouvellement peut être lancé avec `python -m src.refresh_jira_token --config config.yaml`.
+
+## Docker
+
+Créer d'abord `config.yaml` à la racine du projet, puis le dossier de sortie :
+
+```sh
+cp config.example.yaml config.yaml
+mkdir -p output
+```
+
+Construire l'image et lancer le rapport :
+
+```sh
+export JIRA_TOKEN='token-jira-valide'
+docker compose build
+docker compose run --rm report
+docker compose run --rm report --test-jira
+docker compose run --rm report --demo
+unset JIRA_TOKEN
+```
+
+Renouveler le token :
+
+```sh
+export JIRA_TOKEN='token-jira-actuel'
+docker compose run --rm refresh-token
+unset JIRA_TOKEN
+```
+
+`config.yaml` reste sur l'hôte et doit être monté en écriture pour permettre au renouvellement d'enregistrer le nouveau token. Ne placez pas `config.yaml` dans l'image Docker. Les documents sont écrits dans `output/` sur l'hôte.
 Si `jira.token` est vide, le renouvellement utilise `JIRA_TOKEN` et enregistre le nouveau
 token dans la configuration.
 
