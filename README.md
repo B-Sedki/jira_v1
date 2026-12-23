@@ -204,6 +204,26 @@ unset JIRA_TOKEN
 ```
 
 `config.yaml` reste sur l'hôte et doit être monté en écriture pour permettre au renouvellement d'enregistrer le nouveau token. Ne placez pas `config.yaml` dans l'image Docker. Les fichiers d'exclusion sont inclus dans l'image à côté de `/app/config.yaml`. Les documents sont écrits dans `output/` sur l'hôte.
+
+### Interface web
+
+Définissez un identifiant et un mot de passe, puis démarrez le service web :
+
+```sh
+export WEB_USERNAME='admin'
+export WEB_PASSWORD='mot-de-passe-long-et-secret'
+export JIRA_TOKEN='token-jira-actuel'
+docker compose up -d web
+```
+
+L'interface est accessible sur `http://ADRESSE_DU_SERVEUR:8080`. Pour un accès réseau sans VPN, ajoutez HTTPS avec un proxy inverse. Pour un accès temporaire, utilisez un tunnel SSH :
+
+```sh
+ssh -L 8080:127.0.0.1:8080 utilisateur@ADRESSE_DU_SERVEUR
+```
+
+Puis ouvrez `http://127.0.0.1:8080` depuis le poste local. L'interface permet de modifier les dates, l'équipe, les types, les champs Jira et le token, puis de lancer le rapport, le test ou le renouvellement.
+
 Si `jira.token` est vide, le renouvellement utilise `JIRA_TOKEN` et enregistre le nouveau
 token dans la configuration.
 

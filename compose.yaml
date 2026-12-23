@@ -11,6 +11,32 @@ services:
       - ./output:/app/output:rw
       - ./output:/opt/v1-jira/output:rw
 
+  web:
+    user: "983:983"
+    build:
+      context: .
+    image: jira-v1:local
+    environment:
+      JIRA_TOKEN:
+      WEB_USERNAME:
+      WEB_PASSWORD:
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config.yaml:/app/config.yaml:rw
+      - ./output:/app/output:rw
+      - ./output:/opt/v1-jira/output:rw
+    entrypoint:
+      - python
+      - -m
+      - src.webapp
+      - --config
+      - /app/config.yaml
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+
   refresh-token:
     user: "983:983"
     build:
